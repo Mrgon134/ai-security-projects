@@ -58,6 +58,27 @@ signing (payee swap to an attacker account, 50 XLM amount inflation,
 dropped memo binding) and a **replay** of the paid invoice was blocked
 afterwards. Full log: [`docs/demo-audit-log.jsonl`](docs/demo-audit-log.jsonl).
 
+## On-chain enforcement: Soroban policy contract
+
+The same policy also runs **on-chain with custody** ([`soroban/`](soroban/),
+Rust, soroban-sdk 30.1.0, 4 unit tests). The contract holds the payment
+token (native XLM SAC), so a violating payment cannot execute at all.
+Anyone may call `pay` — the worst a caller can do is trigger the exact
+registered payment to the exact allowlisted vendor, once. No withdrawal
+path.
+
+Live on Stellar **testnet** (2026-12-27):
+
+| | |
+|---|---|
+| Contract ID | `CDHW6RNU5WFJSWF6KCWXIOU4KI7EWRBQFHRRZSR4X76FD3KUQ235YIQN` |
+| Explorer | https://stellar.expert/explorer/testnet/contract/CDHW6RNU5WFJSWF6KCWXIOU4KI7EWRBQFHRRZSR4X76FD3KUQ235YIQN |
+| Policy | allowlist + 10 XLM per-tx cap + invoice-hash binding + replay burn |
+| Legit pay tx | `cbd9688c7372869d96a9b12b59913d7f5f925f0088527b5d93e59412cbbd8aef` — 2.5 XLM contract → vendor, ledger 6472549 |
+| Blocked live | payee-swap (`NotAllowlisted`), 50 XLM inflation (`OverCap`), replay (`AlreadyPaid`) — all reverted in simulation |
+
+Full tx table + build instructions: [`soroban/README.md`](soroban/README.md).
+
 ## Run it (judges: one command)
 
 Requires Python 3.10+ and internet (friendbot + Horizon testnet).
@@ -149,8 +170,8 @@ asset risk (testnet/native XLM only in this version).
 
 | Criterion | Points | Evidence |
 |---|---|---|
-| Working product | 30 | Real testnet payment executed + Horizon-verified (tx table above); one-command repro `python -m orbitguard demo-live`; [demo video](docs/demo.mp4); UI screenshots above; 9/9 offline unit tests |
-| Innovation | 25 | Deterministic policy firewall between agent and wallet (agent proposes, policy decides); invoice-hash `MEMO_HASH` binding makes every payment publicly auditable to its invoice; hash-chained decision log covers blocked attempts too |
+| Working product | 30 | Real testnet payment executed + Horizon-verified (tx table above); Soroban policy contract live with custody + legit/blocked invocations; one-command repro `python -m orbitguard demo-live`; [demo video](docs/demo.mp4); UI screenshots above; 9/9 Python + 4/4 Rust tests |
+| Innovation | 25 | Deterministic policy firewall between agent and wallet (agent proposes, policy decides), enforced both off-chain and on-chain with custody; invoice-hash `MEMO_HASH` binding makes every payment publicly auditable to its invoice; hash-chained decision log covers blocked attempts too |
 | Market fit | 25 | Agent payments (API credits, x402-style pay-per-call, agent-to-agent) need budgets-with-rules, not hot wallets; allowlist/caps/audit are exactly what a finance team asks for |
 | Code quality | 20 | Small pure policy engine, stdlib + one dependency (`stellar-sdk`), tests for every rule incl. tamper detection, CI workflow (`.github/workflows/tests.yml`, activates when this folder is a repo root), honest limitations below |
 
@@ -164,9 +185,12 @@ audit trail a finance team can actually read.
 
 ## Honest limitations
 
-- **Testnet only, native XLM only.** No USDC/other assets, no Soroban
-  contract, no mainnet mode (by design for this version).
-- The signer is a local key file (mode 600). Production would use a
+- **Testnet only, native XLM only.** No USDC/other assets, no mainnet
+  mode (by design for this version). The Soroban contract enforces
+  allowlist/cap/invoice/replay on-chain; daily cap + expiry remain in
+  the off-chain engine.
+- The off-chain signer is a local key file (mode 600) and the contract
+  admin is a single throwaway testnet key. Production would use a
   hardware signer, multisig thresholds, or a smart-account policy.
 - Policy/invoice authenticity is assumed: invoices must come from a
   trusted issuer; OrbitGuard does not yet verify invoice signatures.
@@ -176,9 +200,9 @@ audit trail a finance team can actually read.
 
 ## Roadmap
 
-Invoice issuer signatures → USDC support → Soroban policy contract /
-smart-account delegation so enforcement is on-chain → human-approval
-queue for over-cap requests → x402 payment-gateway adapter.
+Invoice issuer signatures → USDC support → daily cap + expiry in the
+Soroban contract, smart-account delegation → human-approval queue for
+over-cap requests → x402 payment-gateway adapter.
 
 ## License
 

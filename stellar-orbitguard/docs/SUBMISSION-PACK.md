@@ -47,8 +47,16 @@ reproduce everything with one command: python -m orbitguard demo-live
 env vars needed). 9 unit tests pass offline. The web UI can evaluate and
 audit but deliberately cannot sign.
 
-Honest scope: testnet + native XLM only, local key-file signer, invoice
-signatures and on-chain (Soroban) policy enforcement are roadmap items,
+Update 2026-12-27 evening: on-chain enforcement is now live. Soroban
+policy contract CDHW6RNU5WFJSWF6KCWXIOU4KI7EWRBQFHRRZSR4X76FD3KUQ235YIQN
+(testnet) holds custody of the payment token and enforces allowlist +
+10 XLM per-tx cap + invoice-hash binding + replay burn. Legit 2.5 XLM
+pay tx cbd9688c7372869d96a9b12b59913d7f5f925f0088527b5d93e59412cbbd8aef;
+payee-swap, 50 XLM inflation and replay all reverted live. 4 Rust tests
+pass; source in soroban/.
+
+Honest scope: testnet + native XLM only, local key-file signer,
+single-key contract admin, invoice signatures are a roadmap item,
 stated plainly in the README.
 
 ## Tracks / tags
