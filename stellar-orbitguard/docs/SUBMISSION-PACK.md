@@ -38,7 +38,7 @@ allowlist. Every decision, approved or blocked with all failed rules, goes
 into a hash-chained audit log.
 
 Verified live on Stellar testnet: tx
-4e33356030e49a5dcb251b6f93549e3fc731d058b39a79db640178e0a52b577e
+48b6a0c876e2cb5230132e8bc27ada5dfbb9156c08e21fb3fb80f18745af4d75
 (2.5 XLM to the allowlisted vendor, memo hash = invoice hash, ledger
 6471932). In the same run three malicious proposals were blocked before
 signing and a replay of the paid invoice was blocked after. Judges can
@@ -59,10 +59,10 @@ the BUIDL form; theme is open, no required track).
 - GitHub repo: <PUBLIC REPO URL — see repo plan below>
 - Demo / live link: optional; README run instructions + tx hash suffice.
   (Optional boost: 60-90s screen recording of demo-live + web UI.)
-- Tx hash: 4e33356030e49a5dcb251b6f93549e3fc731d058b39a79db640178e0a52b577e
-- Explorer: https://stellar.expert/explorer/testnet/tx/4e33356030e49a5dcb251b6f93549e3fc731d058b39a79db640178e0a52b577e
+- Tx hash: 48b6a0c876e2cb5230132e8bc27ada5dfbb9156c08e21fb3fb80f18745af4d75
+- Explorer: https://stellar.expert/explorer/testnet/tx/48b6a0c876e2cb5230132e8bc27ada5dfbb9156c08e21fb3fb80f18745af4d75
 
-## Demo script (60-90s, optional video)
+## Demo video (done: docs/demo.mp4) — script it follows
 1. `python -m orbitguard demo-live` — point at 3 BLOCKED lines (payee
    swap, 50 XLM inflation, dropped memo binding).
 2. APPROVED line + tx hash; open explorer link, show memo hash.

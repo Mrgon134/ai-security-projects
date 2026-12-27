@@ -9,6 +9,19 @@ attacker. OrbitGuard sits between the agent and the wallet: the agent can
 *propose* a payment, but a deterministic policy engine must approve it
 before a local signer touches Stellar.
 
+## Demo
+
+🎬 **[60-second demo video](docs/demo.mp4)** — real captured
+`demo-live` run on Stellar testnet: three malicious agent proposals
+blocked, one legit invoice payment executed, replay blocked, audit
+chain verified. Poster frame: [`docs/demo-poster.png`](docs/demo-poster.png).
+
+Web UI (evaluate-only, cannot sign) — same policy engine, dry run:
+
+| Payee-swap attack → BLOCKED | Legit invoice → APPROVED |
+|---|---|
+| ![Web UI blocking a payee-swap proposal](docs/ui-blocked.png) | ![Web UI approving a legit invoice payment](docs/ui-approved.png) |
+
 ## What it checks (all rules, every time)
 
 1. **Allowlist** — destination must be a pre-approved vendor account.
@@ -34,11 +47,11 @@ A real policy-approved payment executed during development
 
 | | |
 |---|---|
-| Tx hash | `4e33356030e49a5dcb251b6f93549e3fc731d058b39a79db640178e0a52b577e` |
-| Explorer | https://stellar.expert/explorer/testnet/tx/4e33356030e49a5dcb251b6f93549e3fc731d058b39a79db640178e0a52b577e |
-| Ledger | 6471932, successful |
+| Tx hash | `48b6a0c876e2cb5230132e8bc27ada5dfbb9156c08e21fb3fb80f18745af4d75` |
+| Explorer | https://stellar.expert/explorer/testnet/tx/48b6a0c876e2cb5230132e8bc27ada5dfbb9156c08e21fb3fb80f18745af4d75 |
+| Ledger | 6472132, successful |
 | Payment | 2.5 XLM, `GDLQBI7I…ZELI2` → `GAC3EULO…OXHRG` (allowlisted vendor) |
-| Memo | type `hash`, value = SHA-256 of invoice `INV-20261227145516` (`f65c9653…8586e`) |
+| Memo | type `hash`, value = SHA-256 of invoice `INV-20261227151154` (`83c8252f…05354`) |
 
 In the same run, three malicious agent proposals were **blocked** before
 signing (payee swap to an attacker account, 50 XLM amount inflation,
@@ -80,20 +93,29 @@ fresh invoice each time.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph untrusted["Untrusted"]
+        A["AI agent<br/>proposes payment<br/>(destination, amount, invoice)"]
+    end
+    subgraph trusted["OrbitGuard — trusted, local"]
+        P["policy.py<br/>allowlist · caps · invoice binding<br/>memo-hash · replay · expiry"]
+        S["stellar_client.py<br/>local signer<br/>Stellar TESTNET only"]
+        L["audit.py<br/>hash-chained JSONL log<br/>(every decision)"]
+        W["web.py<br/>evaluate/audit UI<br/>cannot sign"]
+    end
+    A -->|"proposal"| P
+    P -->|"APPROVED"| S
+    P -->|"BLOCKED + reasons"| L
+    S -->|"tx hash, MEMO_HASH = invoice SHA-256"| H["Horizon testnet<br/>anyone can verify"]
+    S --> L
+    W -.->|"dry-run evaluate"| P
+    W -.->|"read"| L
 ```
- AI agent (untrusted)                OrbitGuard (trusted, local)
- ────────────────────                ────────────────────────────
- proposes payment  ───────────────►  policy.py   allowlist · caps ·
- (destination, amount,               invoice binding · replay · expiry
-  invoice, memo hash)                     │ approve          │ block
-                                          ▼                  ▼
-                                     stellar_client.py   audit.py
-                                     signs + submits     hash-chained
-                                     Stellar TESTNET     JSONL log
-                                     MEMO_HASH=invoice   (both outcomes)
-                                     hash
- web.py: evaluate/audit UI only — no signing surface in the browser.
-```
+
+The trust boundary is the point: the agent never holds a key, the
+browser never signs, and the only component that can move money is the
+local signer acting on a policy-approved, invoice-bound request.
 
 - `orbitguard/policy.py` — pure, dependency-free policy engine.
 - `orbitguard/audit.py` — hash-chained append-only log; also the source
@@ -105,6 +127,32 @@ fresh invoice each time.
   hash instead of blindly retrying (which could double-pay).
 - `orbitguard/cli.py` / `web.py` — CLI and stdlib-only web UI.
 - Only dependency: `stellar-sdk`. Everything else is Python stdlib.
+
+## Threat model
+
+| Threat | Example | OrbitGuard control | Evidence |
+|---|---|---|---|
+| Prompt-injection payee swap | Agent is tricked into paying an attacker account instead of the vendor | Invoice binding (destination must equal invoice payee) + allowlist | Blocked in demo run + [`docs/ui-blocked.png`](docs/ui-blocked.png) |
+| Amount inflation | Agent pays 50 XLM on a 2.5 XLM invoice | Exact invoice-amount match, per-tx cap, daily cap | Blocked in demo run (all three rules fired) |
+| Unbound / deniable payment | Payment with no link to what it settled | `MEMO_HASH` = SHA-256 of canonical invoice, verifiable on Horizon | Memo verified in demo run; dropping it is blocked |
+| Replay / double-pay | Same invoice submitted twice (agent retry, attacker resubmit) | Paid-invoice-hash set from audit log; submit timeouts poll Horizon by pre-known tx hash instead of blind retry | Replay blocked in demo run |
+| Runaway agent spending | Loop of small payments draining the wallet | Daily cap + max tx/day, accounted from the audit log | `test_daily_cap_blocked` |
+| Expired / stale invoice | Paying an old invoice at old terms | Expiry check | `test_expired_invoice_blocked` |
+| Audit tampering | Editing history to hide a payment | Hash-chained append-only log; any edit breaks verification | `test_chain_verify_and_tamper_detection` |
+| Browser compromise | XSS / malicious page tries to sign | Web UI is evaluate-only; no signing surface in the browser | `web.py` by construction |
+
+Out of scope (honest): a compromised local signer host, forged invoices
+from a trusted issuer (invoice signatures are roadmap), and mainnet
+asset risk (testnet/native XLM only in this version).
+
+## For judges — criteria mapping
+
+| Criterion | Points | Evidence |
+|---|---|---|
+| Working product | 30 | Real testnet payment executed + Horizon-verified (tx table above); one-command repro `python -m orbitguard demo-live`; [demo video](docs/demo.mp4); UI screenshots above; 9/9 offline unit tests |
+| Innovation | 25 | Deterministic policy firewall between agent and wallet (agent proposes, policy decides); invoice-hash `MEMO_HASH` binding makes every payment publicly auditable to its invoice; hash-chained decision log covers blocked attempts too |
+| Market fit | 25 | Agent payments (API credits, x402-style pay-per-call, agent-to-agent) need budgets-with-rules, not hot wallets; allowlist/caps/audit are exactly what a finance team asks for |
+| Code quality | 20 | Small pure policy engine, stdlib + one dependency (`stellar-sdk`), tests for every rule incl. tamper detection, CI workflow (`.github/workflows/tests.yml`, activates when this folder is a repo root), honest limitations below |
 
 ## Who is this for?
 

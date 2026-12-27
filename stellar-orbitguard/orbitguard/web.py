@@ -54,6 +54,15 @@ async function loadAudit(){
     (e.approved?"APPROVED":"BLOCKED")+"</td><td>"+e.amount_xlm+" XLM</td><td><code>"+(e.tx_hash||"-")+"</code></td></tr>").join("")+"</table>";
 }
 loadAudit();
+// Demo links: ?dest=G...&payee=G...&amount=2.5&invamount=2.5&run=1
+// prefills the form (and evaluates immediately with run=1), so a judge
+// can open a pre-baked BLOCKED or APPROVED scenario in one click.
+const q=new URLSearchParams(location.search);
+if(q.get("dest"))dest.value=q.get("dest");
+if(q.get("payee"))payee.value=q.get("payee");
+if(q.get("amount"))amount.value=q.get("amount");
+if(q.get("invamount"))invamount.value=q.get("invamount");
+if(q.get("run")==="1")run();
 </script></body></html>"""
 
 
@@ -68,14 +77,15 @@ def make_handler(audit_path: str, policy_path: str):
             self.wfile.write(data)
 
         def do_GET(self):
-            if self.path == "/":
+            route = self.path.split("?", 1)[0]
+            if route == "/":
                 self._send(200, PAGE, "text/html; charset=utf-8")
-            elif self.path == "/api/audit":
+            elif route == "/api/audit":
                 audit = AuditLog(audit_path)
                 ok, msg = audit.verify()
                 self._send(200, json.dumps(
                     {"verify": msg, "ok": ok, "entries": audit.entries()}))
-            elif self.path == "/api/policy":
+            elif route == "/api/policy":
                 p = Path(policy_path)
                 self._send(200, p.read_text() if p.exists() else "{}")
             else:
