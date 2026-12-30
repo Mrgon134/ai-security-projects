@@ -36,3 +36,9 @@ hairline borders, one accent), Stripe (state color discipline, tabular numbers).
 
 Constraints kept: zero external requests, no CDN fonts, all features and IDs
 unchanged, policy.mjs untouched, SANDBOX/MOCK labelling honest.
+
+## v3 — design/motion skills applied (2026-12-30)
+Skills installed text-only: modern-web-design and motion-microinteraction in ~/workspace/custom-skills/ (provenance in each SKILL.md: ui-ux-pro-max family, LottieFiles motion-design-skill MIT, glass/Lottie guides, local og-motion/cesarte skills; no upstream scripts run).
+Applied: curated local type stack (Avenir Next/Segoe UI Variable/Trebuchet display 800, mono labels/numbers, zero CDN), smoked-glass sticky nav + panels (blur 14-16px saturate, @supports fallback), entrance stagger, card float + sheen sweep + pointer tilt (lerped, hover-only), hover lift/glow/sheen on buttons and presets, verdict pop + blocked shake + consent pulse, audit row slide-in, FROZEN stamp slam, focus-visible rings, prefers-reduced-motion kills spatial motion.
+Lottie skipped deliberately: no licensed local asset, player weight exceeds value in dense product UI, CSS/SVG does the same motion in ~2KB with zero external requests. Revisit only with a clear-license dotLottie icon <10KB, lazy + pause offscreen + static reduced-motion frame.
+Screenshots: design-v3.png, design-v3-mobile.png, design-v3-demo.png (full demo state, frozen).

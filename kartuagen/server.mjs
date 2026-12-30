@@ -25,7 +25,7 @@ export function renderPage() {
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;color:var(--text);background:var(--bg);
-    font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:"Avenir Next","Segoe UI Variable Text","Trebuchet MS",ui-sans-system,system-ui,sans-serif;
     -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   body::before{content:"";position:fixed;inset:0;pointer-events:none;
     background:radial-gradient(720px 360px at 78% -120px,rgba(52,211,153,.14),transparent 65%),
@@ -47,7 +47,7 @@ export function renderPage() {
   /* hero */
   .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:40px 0 48px}
   .eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
-  h1{margin:0;font-size:52px;line-height:1.04;letter-spacing:-.03em;font-weight:700}
+  h1{margin:0;font-size:clamp(38px,5.4vw,58px);line-height:1.02;letter-spacing:-.035em;font-weight:800;font-family:"Avenir Next","Segoe UI Variable Display","Trebuchet MS",ui-sans-system,sans-serif}
   h1 em{font-style:normal;color:var(--accent)}
   .lede{margin:20px 0 0;font-size:17px;line-height:1.6;color:var(--muted);max-width:520px}
   .lede b{color:var(--text);font-weight:600}
@@ -174,6 +174,93 @@ export function renderPage() {
     .stats{grid-template-columns:1fr 1fr}.presets{grid-template-columns:1fr}
     .row{grid-template-columns:1fr 1fr}.proof{gap:20px}section{padding:20px}
     .card{transform:none;padding:22px}
+  }
+
+  /* ===== v3: glass, motion, hover (modern-web-design + motion-microinteraction skills) ===== */
+  :root{--glass:rgba(13,18,26,.66);--glass-line:rgba(255,255,255,.09);
+    --ease-out:cubic-bezier(.16,1,.3,1);--ease-pop:cubic-bezier(.2,.9,.25,1.25);
+    --mono:ui-monospace,"SF Mono","Cascadia Mono","JetBrains Mono",Consolas,monospace}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:radial-gradient(900px 480px at 85% 110%,rgba(52,211,153,.08),transparent 60%),
+               radial-gradient(700px 420px at -10% 55%,rgba(56,189,248,.05),transparent 60%)}
+  nav{position:sticky;top:12px;z-index:20;margin-top:12px;padding:12px 16px;border-radius:16px;
+    background:var(--glass);border:1px solid var(--glass-line);
+    backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+    box-shadow:0 18px 40px -24px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+  section,.stat{background:linear-gradient(165deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 55%),var(--glass);
+    border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+    box-shadow:0 24px 48px -32px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06)}
+  @supports not (backdrop-filter:blur(1px)){nav,section,.stat{background:rgba(13,18,26,.94)}}
+  .eyebrow,.step-num,label,.stat span,.card-field span,th{font-family:var(--mono)}
+  .card-num,.proof b,.stat b{font-family:var(--mono);letter-spacing:.02em}
+  .card-num{letter-spacing:.14em}
+  /* entrance choreography */
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes card-in{from{opacity:0;transform:rotateY(-16deg) rotateX(7deg) translateY(26px)}
+    to{opacity:1;transform:rotateY(-6deg) rotateX(3deg)}}
+  @keyframes sheen{from{transform:translateX(-130%) skewX(-18deg)}to{transform:translateX(240%) skewX(-18deg)}}
+  @keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-7px}}
+  .hero>div:first-child>*{animation:rise .7s var(--ease-out) both}
+  .hero>div:first-child>*:nth-child(2){animation-delay:.07s}
+  .hero>div:first-child>*:nth-child(3){animation-delay:.14s}
+  .hero>div:first-child>*:nth-child(4){animation-delay:.21s}
+  .hero>div:first-child>*:nth-child(5){animation-delay:.28s}
+  .hero>div:first-child>*:nth-child(6){animation-delay:.35s}
+  .card-scene{animation:floaty 7s ease-in-out 1.2s infinite}
+  .card{animation:card-in .9s var(--ease-out) .15s both;transform-style:preserve-3d;will-change:transform}
+  .card::after{width:55%;animation:sheen 5.5s ease-in-out 1.6s infinite}
+  .stats,.card-actions{animation:rise .7s var(--ease-out) .45s both}
+  .grid section{animation:rise .7s var(--ease-out) both}
+  .grid section:nth-child(2){animation-delay:.1s}.grid section:nth-child(3){animation-delay:.2s}
+  /* hover / micro-interaction */
+  button{position:relative;overflow:hidden;
+    transition:transform .18s var(--ease-out),box-shadow .25s ease,background .18s,border-color .18s,opacity .15s}
+  button:not(:disabled):hover{transform:translateY(-2px)}
+  button.primary:not(:disabled):hover{box-shadow:0 12px 32px -10px rgba(52,211,153,.55)}
+  button.primary::after{content:"";position:absolute;top:0;bottom:0;width:45%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:translateX(-160%) skewX(-18deg);transition:transform .6s ease}
+  button.primary:not(:disabled):hover::after{transform:translateX(280%) skewX(-18deg)}
+  button.ghost:not(:disabled):hover{box-shadow:0 10px 26px -14px rgba(255,255,255,.35)}
+  button.danger:not(:disabled):hover{box-shadow:0 10px 26px -12px rgba(249,112,102,.6)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .presets button{transition:transform .18s var(--ease-out),border-color .18s,background .18s,box-shadow .25s}
+  .presets button:hover{transform:translateY(-2px);border-color:rgba(52,211,153,.45);
+    background:linear-gradient(160deg,rgba(52,211,153,.09),rgba(255,255,255,.02));
+    box-shadow:0 14px 30px -18px rgba(52,211,153,.5)}
+  .presets button:active{transform:translateY(0) scale(.99)}
+  .checks label{transition:transform .15s var(--ease-out),border-color .15s,background .15s,color .15s}
+  .checks label:hover{transform:translateY(-1px);border-color:var(--line2)}
+  input,select{transition:border-color .18s,box-shadow .25s,background .18s}
+  input:focus,select:focus{box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+  .stat{transition:transform .2s var(--ease-out),border-color .2s}
+  .stat:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
+  /* verdict motion */
+  @keyframes verdict-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @keyframes pulse-dot{0%,100%{box-shadow:0 0 0 0 rgba(245,181,68,.55)}50%{box-shadow:0 0 0 7px rgba(245,181,68,0)}}
+  #verdict.ok,#verdict.consent,#verdict.block{animation:verdict-in .38s var(--ease-pop) both}
+  #verdict.block{animation:verdict-in .38s var(--ease-pop) both,shake .3s ease .38s 2}
+  #verdict.consent .v-dot{animation:pulse-dot 1.6s ease-in-out infinite}
+  /* audit row entrance */
+  @keyframes row-in{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  #audit-body tr:first-child{animation:row-in .45s var(--ease-out) both}
+  tbody tr{transition:background .15s}tbody tr:hover{background:rgba(255,255,255,.025)}
+  /* freeze stamp slam */
+  @keyframes stamp{0%{opacity:0;transform:scale(1.7) rotate(-7deg)}
+    60%{opacity:1;transform:scale(.94) rotate(-4deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}
+  .card.frozen .frozen-stamp{animation:stamp .45s var(--ease-pop) both;
+    border:3px solid rgba(255,255,255,.75);border-radius:12px;padding:10px 26px 10px 34px;
+    inset:auto;top:50%;left:50%;translate:-50% -50%;background:rgba(0,0,0,.28);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  /* reduced motion: spatial motion off, states still complete */
+  @media(max-width:560px){nav{padding:10px 12px}.logo{font-size:14px}.pill.sandbox{font-size:9.5px;padding:4px 8px}}
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important}
+    .card{transform:none}.card-scene{animation:none}
+    button:not(:disabled):hover,.presets button:hover,.stat:hover{transform:none}
   }
 </style>
 </head>
@@ -364,7 +451,7 @@ function render(verdict) {
 function showVerdict(v, label) {
   var box = $('verdict');
   box.className = v.verdict === 'approved' ? 'ok' : v.code === 'consent_required' ? 'consent' : 'block';
-  box.style.display = 'block';
+  box.style.display = 'block'; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
   var title = v.verdict === 'approved' ? 'Approved by policy'
     : v.code === 'consent_required' ? 'Held for human consent' : 'Blocked by policy';
   box.innerHTML = '<div class="v-title"><span class="v-dot"></span>' + esc(label) + ' — ' + title + '</div>' + (
@@ -451,6 +538,30 @@ $('btn-demo').onclick = async function () {
   ];
   for (var i = 0; i < steps.length; i++) { steps[i](); await wait(1100); }
 };
+
+// Card tilt follows pointer (max 6deg, lerped); off for touch and reduced-motion.
+(function () {
+  var el = $('card-visual');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches
+      || !matchMedia('(hover: hover)').matches) return;
+  var tx = 3, ty = -6, cx = 3, cy = -6, raf = null;
+  function loop() {
+    cx += (tx - cx) * .12; cy += (ty - cy) * .12;
+    el.style.transform = 'rotateY(' + cy.toFixed(2) + 'deg) rotateX(' + cx.toFixed(2) + 'deg)';
+    if (Math.abs(tx - cx) > .05 || Math.abs(ty - cy) > .05) raf = requestAnimationFrame(loop);
+    else raf = null;
+  }
+  el.parentElement.addEventListener('pointermove', function (e) {
+    var r = el.getBoundingClientRect();
+    ty = -6 + ((e.clientX - r.left) / r.width - .5) * 12;
+    tx = 3 - ((e.clientY - r.top) / r.height - .5) * 10;
+    if (!raf) raf = requestAnimationFrame(loop);
+  });
+  el.parentElement.addEventListener('pointerleave', function () {
+    tx = 3; ty = -6; if (!raf) raf = requestAnimationFrame(loop);
+  });
+})();
+
 if (new URLSearchParams(location.search).has('demo')) {
   document.getElementById('btn-demo').click();
 }
