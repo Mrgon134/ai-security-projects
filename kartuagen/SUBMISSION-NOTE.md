@@ -13,7 +13,7 @@ What it does: the owner sets the rules once — per-transaction limit, daily cum
 
 Judge script (60 seconds): open the live demo, run the built-in demo script. Cloud $12 approved, AI tools $20 approved, gambling blocked by forbidden category, $80 held for consent then owner-approved, next $20 blocked by daily limit, freeze the card and watch the next attempt block. 8 audit rows prove each verdict.
 
-Proof: 54 automated tests green, covering daily-limit reset in WIB, forbidden-category override attempts, freeze, currency checks, velocity, idempotency, and exact-limit approval. Vibed sandbox test key is active for KartuAgen and the adapter is wired to the documented sandbox API (policy verdict first, blocked attempts never reach the issuer, test keys only). Live demo runs the policy engine in labelled sandbox/mock mode; sandbox proof run evidence will be added to the repo before the deadline.
+Proof: 54 automated tests green, covering daily-limit reset in WIB, forbidden-category override attempts, freeze, currency checks, velocity, idempotency, and exact-limit approval. Vibed sandbox test key is active for KartuAgen and the adapter is wired to the documented sandbox API (policy verdict first, blocked attempts never reach the issuer, test keys only). Live demo runs the policy engine in labelled sandbox/mock mode; sandbox proof run completed 30 Dec, evidence in SANDBOX-EVIDENCE.md in the repo.
 
 Built solo in Indonesia during the hackathon, AI-assisted. Repo: https://github.com/Mrgon134/ai-security-projects/tree/main/kartuagen
 Live demo: https://raw.githack.com/Mrgon134/ai-security-projects/main/kartuagen/index.html
