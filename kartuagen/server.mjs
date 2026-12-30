@@ -31,6 +31,9 @@ export function renderPage() {
   main{max-width:1180px;margin:auto;padding:18px 24px 40px;display:grid;
     grid-template-columns:1fr 1fr;gap:18px}
   @media(max-width:860px){main{grid-template-columns:1fr}}
+  @media(max-width:560px){header{padding:16px 16px 4px}h1{font-size:26px}
+    .banner{margin:12px 16px 0}main{padding:14px 16px 32px}.row,.presets{grid-template-columns:1fr}
+    .stats{grid-template-columns:1fr 1fr}.card .num{font-size:18px}footer{padding:0 16px 24px}}
   section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
   h2{margin:0 0 12px;font-size:17px} label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
   input,select{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);

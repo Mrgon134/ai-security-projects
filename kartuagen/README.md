@@ -8,10 +8,20 @@
 
 ## Run the demo (offline, zero dependencies)
 
+Static version (the live-product link for submission — any static host, e.g. GitHub Pages):
+
+```bash
+python3 -m http.server 4173   # then open http://localhost:4173/index.html
+```
+
+Or the bundled zero-dependency server:
+
 ```bash
 node server.mjs        # then open http://localhost:4173
-node --test            # 53/53 tests
+node --test            # 54/54 tests
 ```
+
+`index.html` is the exact page `server.mjs` renders (a test keeps them in sync); it imports `./policy.mjs` relatively, so both files must be deployed side by side. Note: opening `index.html` via `file://` may be blocked by browser module CORS rules — serve it over HTTP(S) instead.
 
 The demo is **SANDBOX/MOCK**: no real money, no real card numbers, no deposit, no Vibed API call yet. Create a guarded card, fire agent payment presets (cloud bill, AI credits, gambling, over-limit, wrong currency), approve consent as owner, freeze the card, and read the audit log. The "Run 60-second demo script" button plays the whole story. The page imports the exact `policy.mjs` the tests cover and makes zero external requests.
 
@@ -21,8 +31,9 @@ The demo is **SANDBOX/MOCK**: no real money, no real card numbers, no deposit, n
 - `adapter.mjs` — Vibed Cards sandbox client mapped to the verified docs (2026-12-30): policy-first gate (blocked/consent verdicts never reach the network), mock mode with zero network without a key, refuses any key not starting `vbd_test_`, unique Idempotency-Key per POST, key-redacted errors. Not yet run against the real sandbox — needs a test key.
 - `prove-sandbox.mjs` — one-command judge proof once a test key exists (issue → topup → policy-approved simulate → policy block with zero network → freeze → simulate declined); refuses to run without a key.
 - `INTEGRATION.md` — exact steps when the test key arrives, proof sequence, and honest claim wording before/after integration is proven.
-- `server.mjs` — zero-dependency demo server + one-page UI.
-- `policy.test.mjs`, `demo.test.mjs`, `adapter.test.mjs` — 53 tests, all green (adapter tests use mock fetch, no network).
+- `index.html` — static deployable demo page (same UI as `server.mjs`, imports `./policy.mjs`, zero external requests); deploy next to `policy.mjs` on any static host.
+- `server.mjs` — zero-dependency demo server + one-page UI (source of `index.html`).
+- `policy.test.mjs`, `demo.test.mjs`, `adapter.test.mjs` — 54 tests, all green (adapter tests use mock fetch, no network).
 - `PITCH.md` — problem, solution, why Solana/Vibed, architecture, security, roadmap, AI-assisted disclosure.
 - `DEMO-SCRIPT.md` — 60–90s presenter script + click map.
 - `CRITIC.md` — honest audit, critic scores before/after, ranked weaknesses.
