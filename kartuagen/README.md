@@ -1,4 +1,4 @@
-# KartuAgen — Vibed $25,000 Hackathon
+# AgentSpend Guard (applied as KartuAgen) — Vibed $25,000 Hackathon
 
 **Concept:** Agent-guarded virtual cards for Indonesian freelancers and AI agents, built on Vibed's white-label Cards API. Policy layer on top: per-transaction limit, cumulative daily limit, category + merchant allowlists, human consent over limit, freeze, audit log. Planned fee 1% on top-ups (within Vibed's 0-3% band) so it keeps earning after the hackathon.
 

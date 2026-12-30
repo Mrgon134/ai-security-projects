@@ -1,4 +1,4 @@
-// KartuAgen sandbox demo server — zero dependencies, offline.
+// AgentSpend Guard sandbox demo server — zero dependencies, offline.
 // Run:  node server.mjs   then open http://localhost:4173
 // Serves the one-page demo UI and the exact policy.mjs the tests cover,
 // so what judges click is what `node --test` verified. No Vibed API call,
@@ -17,7 +17,7 @@ export function renderPage() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KartuAgen — Policy-Guarded Cards for AI Agents (Sandbox Demo)</title>
+<title>AgentSpend Guard — Policy-Guarded Cards for AI Agents (Sandbox Demo)</title>
 <style>
   :root{--bg:#0b1020;--panel:#141b33;--panel2:#1a2342;--text:#eef1ff;--muted:#9aa6cc;
         --accent:#22d3a5;--warn:#fbbf24;--bad:#f87171;--line:#26305a}
@@ -179,7 +179,7 @@ That wiring happens with sandbox keys. Nothing here is a live card product.</div
   </section>
 </main>
 <footer>
-  KartuAgen, Vibed $25K Hackathon concept (Cards track). Policy engine: policy.mjs,
+  AgentSpend Guard, Vibed $25K Hackathon concept (Cards track). Policy engine: policy.mjs,
   covered by node --test (see README for the exact count). Roadmap: wire the same verdicts
   to the Vibed white-label Cards API sandbox, then a real-user pilot. AI-assisted build,
   disclosed. No token, no fee, no deposit in this demo.
@@ -339,6 +339,6 @@ export function createDemoServer() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   createDemoServer().listen(PORT, () => {
-    console.log(`KartuAgen sandbox demo: http://localhost:${PORT} (mock, no real money)`);
+    console.log(`AgentSpend Guard sandbox demo: http://localhost:${PORT} (mock, no real money)`);
   });
 }

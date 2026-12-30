@@ -1,4 +1,4 @@
-# KartuAgen — pitch
+# AgentSpend Guard — pitch
 
 **One line:** Policy-guarded virtual cards for AI agents: the owner sets the
 rules, the agent spends inside them, and every attempt is audited.
@@ -17,7 +17,7 @@ controls at all.
 
 ## Solution
 
-KartuAgen puts a policy engine in front of a white-label card:
+AgentSpend Guard puts a policy engine in front of a white-label card:
 
 - **Owner policy per card:** per-transaction limit, cumulative daily limit
   (resets at Jakarta midnight), allowed categories, optional merchant
@@ -37,7 +37,7 @@ KartuAgen puts a policy engine in front of a white-label card:
 The users already live on Solana rails: USDC income, fast settlement, no
 correspondent-bank delays. Vibed's white-label Cards API is the missing
 bridge from that balance to card payments, with sandbox keys to build safely
-before real money. KartuAgen is the guardrail layer that makes handing a
+before real money. AgentSpend Guard is the guardrail layer that makes handing a
 card to software acceptable; it brings a new user type (agent owners) to
 Solana cards instead of competing as another plain card app. A small top-up
 fee inside Vibed's published 0–3% band is the intended business model after
@@ -46,7 +46,7 @@ the hackathon (planned, not live).
 ## Architecture
 
 ```
-AI agent ──payment attempt──▶ KartuAgen policy engine ──approved only──▶ Vibed Cards API
+AI agent ──payment attempt──▶ AgentSpend Guard policy engine ──approved only──▶ Vibed Cards API
                                    │  ▲                                      (sandbox next)
                           verdict + audit log
                                    │
